@@ -1,0 +1,37 @@
+name: Build NevtunuzShop
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '*.zip'
+      - '.github/workflows/build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Extract source ZIP
+        run: |
+          mkdir source
+          unzip -q NevtunuzShop-2.4.0-source.zip -d source
+          cp -a source/. .
+
+      - name: Build JAR
+        run: mvn -B clean package -DskipTests
+
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: NevtunuzShop-2.4.0
+          path: target/*.jar
